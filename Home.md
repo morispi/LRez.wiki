@@ -10,6 +10,34 @@ LRez can easily be integrated to existing projects, and should be compiled using
 
 We provide a few examples on how to use the different functionalities of the API below.
 
+
+## Extract the barcodes from a given region of a BAM file
+
+```c++
+string bamFile = "bamFile.bam";
+string region = "chr:beg-end";
+robin_hood::unordered_set<string> barcodes;
+barcodes = extractBarcodesSeqsFromRegion(bamFile, region);
+```
+
+Alternatively, if the BAM file needs to be queried with multiple regions, the BAM file can be opened a single time
+
+
+```c++
+string bamFile = "bamFile.bam";
+BamReader reader;
+reader.Open(bamFile);
+// Check if the BAM file was properly opened
+
+robin_hood::unordered_set<string> barcodes;
+string region = "chr:beg-end";
+barcodes = extractBarcodesSeqsFromRegion_BamReader(reader, region);
+region = "chr2:beg-end";
+barcodes = extractBarcodesSeqsFromRegion_BamReader(reader, region);
+
+reader.Close();
+```
+
 ## Index the barcodes from a BAM file
 
 ```c++
@@ -44,42 +72,9 @@ alignments = retrieveAlignmentsWithBarcode_BamReader(reader, index, barcode);
 reader.Close();
 ```
 
-## Extract the barcodes from a given region of a BAM file
+## Use the index to compute the number of common barcodes between the ends of a given contig, and the ends of all other contigs
 
 ```c++
-string bamFile = "bamFile.bam";
-string region = "chr:beg-end";
-robin_hood::unordered_set<string> barcodes;
-barcodes = extractBarcodesSeqsFromRegion(bamFile, region);
-```
-
-
-Alternatively, if the index needs to be queried with multiple barcodes, the BAM file can be opened a single time
-
-
-```c++
-string bamFile = "bamFile.bam";
-BamReader reader;
-reader.Open(bamFile);
-// Check if the BAM file was properly opened
-
-robin_hood::unordered_set<string> barcodes;
-string region = "chr:beg-end";
-barcodes = extractBarcodesSeqsFromRegion_BamReader(reader, region);
-region = "chr2:beg-end";
-barcodes = extractBarcodesSeqsFromRegion_BamReader(reader, region);
-
-reader.Close();
-```
-
-## Compute the number of common barcodes between the ends of a given contig, and the ends of all other contigs
-
-```c++
-string bamFile = "bamFile.bam";
-bool onlyIndexPrimary = false;
-unsigned minQuality = 0;
-BarcodesOffsetsIndex index = indexBarcodesOffsetsFromBam(bamFile, onlyIndexPrimary, minQuality);
-
 unsigned endSize = 1000;
 string contig = "chr12";
 robin_hood::unordered_map<pair<string, string>, unsigned, hashPairs> commonBarcodes;
