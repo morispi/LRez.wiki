@@ -37,6 +37,7 @@ reader.Open(bamFile);
 robin_hood::unordered_set<string> barcodes;
 string region = "chr1:0-1000";
 barcodes = extractBarcodesSeqsFromRegion_BamReader(reader, region);
+
 // Print extracted barcodes
 for (string s : barcodes) {
     std::cout << s << std::endl;
@@ -44,6 +45,7 @@ for (string s : barcodes) {
 
 region = "chr2:5000-6000";
 barcodes = extractBarcodesSeqsFromRegion_BamReader(reader, region);
+
 // Print extracted barcodes
 for (string s : barcodes) {
     std::cout << s << std::endl;
@@ -90,6 +92,7 @@ reader.Open(bamFile);
 vector<BamAlignment> alignments;
 string barcode = "ACGTTGCGATGGTCTG";
 alignments = retrieveAlignmentsWithBarcode_BamReader(reader, index, barcode);
+
 // Print extracted alignments
 for (BamAlignment al : alignments) {
     std::cout << convertToSam(al, reader.GetReferenceData()) << std::endl;
@@ -98,6 +101,7 @@ for (BamAlignment al : alignments) {
 
 barcode = "TTGCTAGCTAGGTAGT";
 alignments = retrieveAlignmentsWithBarcode_BamReader(reader, index, barcode);
+
 // Print extracted alignments
 for (BamAlignment al : alignments) {
     std::cout << convertToSam(al, reader.GetReferenceData()) << std::endl;
@@ -159,6 +163,7 @@ if.open(fastqFile);
 vector<string> reads;
 string barcode = "ACGTTGCGATGGTCTG";
 reads = retrieveReadsWithBarcodes_Stream(if, index, barcode);
+
 // Print extracted reads
 for (string r : reads) {
     std::cout << r << std::endl;
@@ -166,6 +171,7 @@ for (string r : reads) {
 
 barcode = "TTGCTAGCTAGGTAGT";
 reads = retrieveReadsWithBarcodes_Stream(if, index, barcode);
+
 // Print extracted reads
 for (string r : reads) {
     std::cout << r << std::endl;
@@ -202,6 +208,7 @@ gzIndex = deserializeGzIndex(gzIndex, fastqFile + "i");
 vector<string> reads;
 string barcode = "ACGTTGCGATGGTCTG";
 reads = retrieveReadsWithBarcode_Gzip_Stream_Index(if, gzIndex, index, barcode);
+
 // Print extracted reads
 for (string r : reads) {
     std::cout << r << std::endl;
@@ -209,6 +216,7 @@ for (string r : reads) {
 
 barcode = "TTGCTAGCTAGGTAGT";
 reads = retrieveReadsWithBarcode_Gzip_Stream_Index(if, gzIndex, index, barcode);
+
 // Print extracted reads
 for (string r : reads) {
     std::cout << r << std::endl;
