@@ -15,9 +15,14 @@ We provide a few examples on how to use the different functionalities of the API
 
 ```c++
 string bamFile = "bamFile.bam";
-string region = "chr:beg-end";
+string region = "chr1:0-1000";
 robin_hood::unordered_set<string> barcodes;
 barcodes = extractBarcodesSeqsFromRegion(bamFile, region);
+
+// Print extracted barcodes
+for (string s : barcodes) {
+    std::cout << s << std::endl;
+}
 ```
 
 Alternatively, if the BAM file needs to be queried with multiple regions, the BAM file can be opened a single time
@@ -30,10 +35,19 @@ reader.Open(bamFile);
 // Check if the BAM file was properly opened
 
 robin_hood::unordered_set<string> barcodes;
-string region = "chr:beg-end";
+string region = "chr1:0-1000";
 barcodes = extractBarcodesSeqsFromRegion_BamReader(reader, region);
-region = "chr2:beg-end";
+// Print extracted barcodes
+for (string s : barcodes) {
+    std::cout << s << std::endl;
+}
+
+region = "chr2:5000-6000";
 barcodes = extractBarcodesSeqsFromRegion_BamReader(reader, region);
+// Print extracted barcodes
+for (string s : barcodes) {
+    std::cout << s << std::endl;
+}
 
 reader.Close();
 ```
@@ -50,9 +64,19 @@ BarcodesOffsetsIndex index = indexBarcodesOffsetsFromBam(bamFile, onlyIndexPrima
 ## Query the index to retrieve alignments in a BAM file
 
 ```c++
+string bamFile = "bamFile.bam";
+BamReader reader;
+reader.Open(bamFile);
+// Check if the BAM file was properly opened
+
 vector<BamAlignment> alignments;
 string barcode = "ACGTTGCGATGGTCTG";
-alignments = retrieveAlignmentsWithBarcode(bamFile, index, barcode);
+alignments = retrieveAlignmentsWithBarcode_BamReader(reader, index, barcode);
+
+// Print extracted alignments
+for (BamAlignment al : alignments) {
+    std::cout << convertToSam(al, reader.GetReferenceData()) << std::endl;
+}
 ```
 
 Alternatively, if the index needs to be queried with multiple barcodes, the BAM file can be opened a single time
@@ -66,8 +90,18 @@ reader.Open(bamFile);
 vector<BamAlignment> alignments;
 string barcode = "ACGTTGCGATGGTCTG";
 alignments = retrieveAlignmentsWithBarcode_BamReader(reader, index, barcode);
+// Print extracted alignments
+for (BamAlignment al : alignments) {
+    std::cout << convertToSam(al, reader.GetReferenceData()) << std::endl;
+}
+
+
 barcode = "TTGCTAGCTAGGTAGT";
 alignments = retrieveAlignmentsWithBarcode_BamReader(reader, index, barcode);
+// Print extracted alignments
+for (BamAlignment al : alignments) {
+    std::cout << convertToSam(al, reader.GetReferenceData()) << std::endl;
+}
 
 reader.Close();
 ```
@@ -79,6 +113,11 @@ unsigned endSize = 1000;
 string contig = "chr12";
 robin_hood::unordered_map<pair<string, string>, unsigned, hashPairs> commonBarcodes;
 commonBarcodes = compareContig(bamFile, index, contig, endSize);
+
+// Print the counts of common barcodes
+for (auto c : commonBarcodes) {
+    std::cout << c.first.first << " " << c.first.second << " " << c.second << std::endl;
+}
 ```
 
 ## Index the barcodes from a FASTQ file
@@ -100,7 +139,13 @@ BarcodesIndex index = indexBarcodesFromFastqGz(fastqFile);
 ```c++
 vector<string> reads;
 string barcode = "ACGTTGCGATGGTCTG";
-alignments = retrieveReadsWithBarcode(fastqFile, index, barcode);
+reads = retrieveReadsWithBarcode(fastqFile, index, barcode);
+
+// Print extracted reads
+for (string r : reads) {
+    std::cout << r << std::endl;
+}
+
 ```
 
 Alternatively, if the index needs to be queried with multiple barcodes, the FASTQ file can be opened a single time
@@ -114,8 +159,17 @@ if.open(fastqFile);
 vector<string> reads;
 string barcode = "ACGTTGCGATGGTCTG";
 reads = retrieveReadsWithBarcodes_Stream(if, index, barcode);
+// Print extracted reads
+for (string r : reads) {
+    std::cout << r << std::endl;
+}
+
 barcode = "TTGCTAGCTAGGTAGT";
 reads = retrieveReadsWithBarcodes_Stream(if, index, barcode);
+// Print extracted reads
+for (string r : reads) {
+    std::cout << r << std::endl;
+}
 
 if.close();
 ```
@@ -127,6 +181,11 @@ if.close();
 vector<string> reads;
 string barcode = "ACGTTGCGATGGTCTG";
 reads = retrieveReadsWithBarcode_Gzip(fastqFile, index, barcode);
+
+// Print extracted reads
+for (string r : reads) {
+    std::cout << r << std::endl;
+}
 ```
 
 Alternatively, if the index needs to be queried with multiple barcodes, the FASTQ file can be opened a single time
@@ -143,8 +202,17 @@ gzIndex = deserializeGzIndex(gzIndex, fastqFile + "i");
 vector<string> reads;
 string barcode = "ACGTTGCGATGGTCTG";
 reads = retrieveReadsWithBarcode_Gzip_Stream_Index(if, gzIndex, index, barcode);
+// Print extracted reads
+for (string r : reads) {
+    std::cout << r << std::endl;
+}
+
 barcode = "TTGCTAGCTAGGTAGT";
 reads = retrieveReadsWithBarcode_Gzip_Stream_Index(if, gzIndex, index, barcode);
+// Print extracted reads
+for (string r : reads) {
+    std::cout << r << std::endl;
+}
 
 fclose(if);
 freeGzIndex(gzIndex);
