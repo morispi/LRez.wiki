@@ -226,3 +226,39 @@ fclose(if);
 freeGzIndex(gzIndex);
 ```
 
+## Retrieve statistics from a BAM file
+
+
+```c++
+string bamFile = "bamFile.bam";
+BamReader reader;
+reader.Open(bamFile);
+// Check if the BAM file was properly opened
+
+// Compute stats
+vector<string> regionsList = extractRegionsList(reader, regionSize);
+pair<vector<unsigned>, vector<unsigned>> res = extractBarcodesAndCommonBarcodesCounts(bamFile, regionsList, numberOfRegions, nbThreads);
+vector<unsigned> barcodesPerRegion = res.first;
+vector<unsigned> commonBarcodes = res.second;
+
+// Print the stats
+std::cout << "Number of barcodes: " << stats.nbBarcodes << std::endl;
+std::cout << "Number of mapped reads: " << stats.nbMappedReads << std::endl;
+std::cout << std::endl;
+
+std::cout << "Number of reads per barcode:" << std::endl;
+std::cout << "\t 1st quantile: " << stats.readsPerBarcode[0.25 * stats.readsPerBarcode.size()] << std::endl;
+std::cout << "\t median: " << stats.readsPerBarcode[0.5 * stats.readsPerBarcode.size()] << std::endl;
+std::cout << "\t 3rd quantile: " << stats.readsPerBarcode[0.75 * stats.readsPerBarcode.size()] << std::endl;
+std::cout << std::endl;
+
+std::cout << "Number of barcodes per region of size " << regionSize << ":" << std::endl;
+std::cout << "\t 1st quantile: " << barcodesPerRegion[0.25 * barcodesPerRegion.size()] << std::endl;
+std::cout << "\t median: " << barcodesPerRegion[0.5 * barcodesPerRegion.size()] << std::endl;
+std::cout << "\t 3rd quantile: " << barcodesPerRegion[0.75 * barcodesPerRegion.size()] << std::endl;
+std::cout << std::endl;
+
+std::cout << "Number of common barcodes between adjacent regions of size " << regionSize << ":" << std::endl;
+std::cout << "\t 1st quantile: " << commonBarcodes[0.25 * commonBarcodes.size()] << std::endl;
+std::cout << "\t median: " << commonBarcodes[0.5 * commonBarcodes.size()] << std::endl;
+std::cout << "\t 3rd quantile: " << commonBarcodes[0.75 * commonBarcodes.size()] << std::endl;
